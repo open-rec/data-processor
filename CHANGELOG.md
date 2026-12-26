@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 — release candidate, 2026-12-26
+## 0.2.1 — 2026-12-26
 
 - Exclude future events from all online aggregates until an eligible snapshot, including preferences, histograms and source watermarks.
 - Count invalid event values and normalize them to zero. Verify recovery with Flink and Spark parity tests.

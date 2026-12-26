@@ -1,6 +1,6 @@
 # OpenRec Real-Time Data Processor
 
-[v0.2.1 release candidate](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/open-rec/data-processor/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/data-processor/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
