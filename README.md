@@ -1,13 +1,17 @@
 # OpenRec Real-Time Data Processor
 
-[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
-
 [![CI](https://github.com/open-rec/data-processor/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/data-processor/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Flink](https://img.shields.io/badge/Flink-2.2.1-E6526F?logo=apacheflink&logoColor=white)
 ![Spark](https://img.shields.io/badge/Spark-4.0.4-E25A1C?logo=apachespark&logoColor=white)
 
-`data-processor` provides equivalent Flink and Spark Structured Streaming jobs. Both consume the `user`, `item`, and `event` Kafka topics, update Redis serving data, persist the original entities in HBase, and append immutable JSON records to Hive-backed HDFS locations for offline training.
+Turn Kafka updates into online features and training history in an OpenRec cluster.
+Choose Flink or Spark Structured Streaming. Both consume the `user`, `item` and `event`
+topics, update Redis for [rec-server](https://github.com/open-rec/rec-server), preserve
+entities in HBase and append JSON records to Hive tables on HDFS for
+[offline jobs](https://github.com/open-rec/rec-algorithm).
+
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Build and run](#build-and-run) · [Feature contract](#feature-contract) · [Testing](#testing) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 ## Pipeline organization
 
