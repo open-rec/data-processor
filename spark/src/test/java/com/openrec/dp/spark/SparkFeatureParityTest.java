@@ -21,6 +21,26 @@ import com.openrec.proto.model.Event;
 
 public class SparkFeatureParityTest {
     @Test
+    public void invalidAndFutureEventsDoNotBlockTheNextValidUpdate() {
+        List<FeatureUpdate> updates = new ArrayList<>();
+        for (String value : List.of("9", "Infinity", "NaN", "-Infinity", "3")) {
+            Event event = new Event();
+            event.setUserId("user");
+            event.setItemId(value);
+            event.setType("click");
+            event.setTime("9".equals(value) ? "1000000" : "1000");
+            event.setValue(value);
+            updates.add(FeatureUpdates.fromEvent(event).get(0));
+        }
+        FeatureSnapshot actual = FeatureAggregationProcess.aggregateForParity(updates, 2000);
+        assertEquals(2000L, actual.getAsOfTime());
+        assertEquals(1000L, actual.getSourceWatermark());
+        assertEquals(4d, actual.getFeatures().get("event_count"), 0d);
+        assertEquals(3d, actual.getFeatures().get("event_value_sum"), 0d);
+        new com.google.gson.Gson().toJson(actual);
+    }
+
+    @Test
     public void matchesCanonicalPythonFixture() {
         JsonObject fixture = fixture();
         long asOf = fixture.get("as_of_time").getAsLong();

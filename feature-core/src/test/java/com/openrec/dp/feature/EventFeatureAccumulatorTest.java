@@ -199,14 +199,30 @@ public class EventFeatureAccumulatorTest {
     }
 
     @Test
-    public void productionSnapshotUsesFutureEventAsClockFloor() {
+    public void productionSnapshotDefersFutureEvents() {
         EventFeatureAccumulator accumulator = new EventFeatureAccumulator();
         accumulator.add(FeatureUpdates.fromEvent(event("u", "i", "s", "click", "1", "200")).get(0));
 
         FeatureSnapshot snapshot = accumulator.currentSnapshot(100);
-        assertEquals(200L, snapshot.getAsOfTime());
-        assertEquals(0d, snapshot.getFeatures().get("event_recency_seconds"), 0d);
-        assertEquals(1d, snapshot.getFeatures().get("event_count_1d"), 0d);
+        assertEquals(100L, snapshot.getAsOfTime());
+        assertEquals(0L, snapshot.getSourceWatermark());
+        assertEquals(0d, snapshot.getFeatures().get("event_count"), 0d);
+        assertEquals(0, snapshot.getRecentEventStats().size());
+        accumulator.add(FeatureUpdates.fromEvent(event("u", "i2", "s", "click", "2", "50")).get(0));
+        assertEquals(2d, accumulator.currentSnapshot(100).getFeatures().get("event_value_sum"), 0d);
+        assertEquals(2d, accumulator.currentSnapshot(200).getFeatures().get("event_count_1d"), 0d);
+    }
+
+    @Test
+    public void nonFiniteValuesDoNotPoisonState() {
+        EventFeatureAccumulator accumulator = new EventFeatureAccumulator();
+        long before = FeatureUpdates.invalidValueCount();
+        for (String value : List.of("NaN", "Infinity", "-Infinity", "3")) {
+            accumulator.add(FeatureUpdates.fromEvent(event("u", value, "s", "click", value, "50")).get(0));
+            new com.google.gson.Gson().toJson(accumulator.currentSnapshot(100));
+        }
+        assertEquals(3L, FeatureUpdates.invalidValueCount() - before);
+        assertEquals(3d, accumulator.currentSnapshot(100).getFeatures().get("event_value_sum"), 0d);
     }
 
     @Test

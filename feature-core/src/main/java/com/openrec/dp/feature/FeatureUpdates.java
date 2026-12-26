@@ -9,6 +9,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 public final class FeatureUpdates {
+    private static final java.util.concurrent.atomic.LongAdder INVALID_VALUES =
+        new java.util.concurrent.atomic.LongAdder();
+
+    /** Process-local counter, once per input event before fan-out to entity keys. */
+    public static long invalidValueCount() {
+        return INVALID_VALUES.sum();
+    }
+
     private FeatureUpdates() {}
 
     public static List<FeatureUpdate> fromEvent(Event event) {
@@ -102,10 +110,15 @@ public final class FeatureUpdates {
 
     private static double parseDouble(String value) {
         try {
-            return Double.parseDouble(value);
-        } catch (Exception ignored) {
-            return 0d;
+            double parsed = Double.parseDouble(value);
+            if (Double.isFinite(parsed)) {
+                return parsed;
+            }
+        } catch (NumberFormatException | NullPointerException ignored) {
+            // The catalog specifies zero for missing and malformed event values.
         }
+        INVALID_VALUES.increment();
+        return 0d;
     }
 
     private static String identity(Event event, long time) {

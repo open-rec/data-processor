@@ -108,10 +108,28 @@ public class EventFeatureAccumulator implements Serializable {
 
     /** Deterministic production adapter for tests and callers with an authoritative clock. */
     public FeatureSnapshot currentSnapshot(long wallClockEpochSeconds) {
-        return snapshot(Math.max(lastTime, wallClockEpochSeconds));
+        return snapshot(wallClockEpochSeconds);
     }
 
     public FeatureSnapshot snapshot(long asOfTime) {
+        // Keep future events in checkpointed state, but expose them only once the clock catches up.
+        // Rebuild all derived aggregates together, including commerce preferences and time buckets.
+        if (lastTime > asOfTime && !events.isEmpty()) {
+            EventFeatureAccumulator visible = new EventFeatureAccumulator();
+            visible.entityId = entityId;
+            visible.entityType = entityType;
+            for (FeatureUpdate event : events.values()) {
+                if (event.getEventTime() <= asOfTime) {
+                    visible.events.put(event.getEventIdentity(), event);
+                    visible.addContribution(event);
+                }
+            }
+            return visible.materialize(asOfTime);
+        }
+        return materialize(asOfTime);
+    }
+
+    private FeatureSnapshot materialize(long asOfTime) {
         FeatureSnapshot result = new FeatureSnapshot();
         result.setEntityType(entityType);
         result.setEntityId(entityId);
