@@ -11,7 +11,7 @@ topics, update Redis for [rec-server](https://github.com/open-rec/rec-server), p
 entities in HBase and append JSON records to Hive tables on HDFS for
 [offline jobs](https://github.com/open-rec/rec-algorithm).
 
-[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Build and run](#build-and-run) · [Feature contract](#feature-contract) · [Testing](#testing) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Build and run](#build-and-run) · [Feature contract](#feature-contract) · [Testing](#testing) · [v0.2.2 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 ## Pipeline organization
 
@@ -138,12 +138,12 @@ mvn -pl spark -am -DskipTests package
 Submit one implementation for production, using the properties bundled in its jar:
 
 ```bash
-docker cp flink/target/rec-flink-0.2.1.jar \
+docker cp flink/target/rec-flink-0.2.2.jar \
   flink-jobmanager:/opt/flink/jobs/openrec-features.jar
 docker exec flink-jobmanager flink run -d -c com.openrec.dp.flink.DpJob \
   /opt/flink/jobs/openrec-features.jar
 spark-submit --class com.openrec.dp.spark.SparkFeatureJob \
-  --master spark://spark-master:7077 spark/target/rec-spark-0.2.1.jar
+  --master spark://spark-master:7077 spark/target/rec-spark-0.2.2.jar
 ```
 
 Configure Kafka, Redis, HBase, Hive/HDFS, checkpoint paths, parallelism, and event lateness in each module's `src/main/resources/dp.properties`, or pass an external properties file as the first application argument to override defaults. Set `hbase.enabled=false` or `hive.enabled=false` only when intentionally running without that cluster component. Use distinct Kafka consumer groups and checkpoint directories when comparing engines. Running both against the same topics duplicates persisted entities, although stable HBase row keys make user/item updates idempotent.

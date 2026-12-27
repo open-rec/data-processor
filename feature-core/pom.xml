@@ -5,12 +5,12 @@
     <parent>
         <groupId>com.openrec</groupId>
         <artifactId>data-processor</artifactId>
-        <version>0.2.1</version>
+        <version>0.2.2</version>
     </parent>
     <artifactId>feature-core</artifactId>
     <dependencies>
         <dependency>
-            <groupId>com.openrec</groupId><artifactId>rec-proto</artifactId><version>0.2.1</version>
+            <groupId>com.openrec</groupId><artifactId>rec-proto</artifactId><version>0.2.2</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.13.2</version>
