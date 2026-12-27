@@ -42,9 +42,10 @@ savepoint/checkpoint rehearsal.
 
 ## Feature Contract
 
-The canonical feature registry is `model/feature/catalog/feature.catalog.json`; its packaged copy
-is `feature-core/src/main/resources/openrec-feature-catalog.json`. Synchronize it with the model
-repository's `publish_catalog.py` and use `--check` to detect drift. Model training selects subsets
+OpenRec maintains the canonical registry in `openrec/model/feature/catalog/feature.catalog.json`.
+The packaged copy is `feature-core/src/main/resources/openrec-feature-catalog.json`.
+From the workspace root, run `python3 openrec/model/feature/catalog/publish_catalog.py --check`
+to detect drift. Omit `--check` to synchronize the copies after a catalog change. Model training selects subsets
 of these global features; selecting a subset does not change the streaming producer configuration.
 New features require matching implementations here and in rec-algorithm, plus any required
 historical backfill, before rec-console can offer them for training and deployment.
