@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: open-rec/rec-server
-          ref: ef871bcbb0fdb2f62d9cf881b99e4687575a7e4a
+          ref: dd96001555317b6e6d2c8e3427f203524743a372
           path: rec-server
       - name: Reject tracked Maven output
         working-directory: data-processor
