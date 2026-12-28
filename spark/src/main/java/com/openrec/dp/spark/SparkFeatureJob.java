@@ -37,6 +37,15 @@ public class SparkFeatureJob {
         queries.add(EntityProjectionJob.start(items, "item", p));
         queries.add(EntityProjectionJob.start(events, "event", p));
 
+        if (Boolean.parseBoolean(p.getProperty("hive.enabled", "true"))) {
+            String output = p.getProperty("hdfs.output") + "/hive/experiment";
+            queries.add(KafkaEntitySource.read(spark, p, "kafka.experiment.topic").writeStream()
+                .option("checkpointLocation", p.getProperty("checkpoint.path") + "/raw-experiment")
+                .foreachBatch((batch, id) -> {
+                    com.openrec.dp.spark.sink.HistorySink.writeEntities(batch, "experiment", output);
+                }).start());
+        }
+
         queries.add(FeatureAggregationJob.start(events, p, initial));
         spark.streams().awaitAnyTermination();
     }

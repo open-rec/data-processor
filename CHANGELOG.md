@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — 2026-12-29
+
+- Route experiment decisions and outcomes from Kafka to UTC history partitions in both Flink and Spark.
+- Preserve attribution fields on event history. Deploy the matching rec-server contract and topic configuration before enrolling traffic.
+
 ## 0.2.3 — 2026-12-28
 
 - Project item changes into the live Elasticsearch index for New from both Spark and Flink. The shared feature-core module owns document versions, deletion and visibility semantics.

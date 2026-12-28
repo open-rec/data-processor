@@ -46,6 +46,11 @@ public class DpJob {
         EntityProjectionJob.attach(items, "item", p);
         EntityProjectionJob.attach(events, "event", p);
 
+        if (Boolean.parseBoolean(p.getProperty("hive.enabled", "true"))) {
+            KafkaEntitySource.read(env, p, "kafka.experiment.topic", "experiment")
+                .sinkTo(com.openrec.dp.flink.sink.HistoryFileSink.entityFileSink(p, "experiment"));
+        }
+
         FeatureAggregationJob.attach(events, p);
         env.execute("openrec-flink-realtime-features");
     }

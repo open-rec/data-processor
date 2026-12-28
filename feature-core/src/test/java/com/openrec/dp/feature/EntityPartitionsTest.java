@@ -7,6 +7,7 @@ import org.junit.Test;
 public class EntityPartitionsTest {
     @Test
     public void derivesUtcBusinessDateForEveryEntity() {
+        assertEquals("dt=2023-11-14", EntityPartitions.bucket("experiment", "{\"loggedAt\":1700000000000}", 0));
         assertEquals("dt=2023-11-14", EntityPartitions.bucket("event", "{\"time\":\"1700000000\"}", 0));
         assertEquals("dt=2023-11-14", EntityPartitions.bucket("item", "{\"pubTime\":\"1700000000000\"}", 0));
         assertEquals("dt=2023-11-14", EntityPartitions.bucket("user", "{\"registerTime\":\"1700000000\"}", 0));

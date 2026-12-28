@@ -1,9 +1,6 @@
-# data-processor v0.2.3
+# data-processor v0.2.5
 
-Part of the OpenRec v0.2.3 source distribution.
+- Route experiment decisions and outcomes from Kafka to UTC history partitions in both Flink and Spark.
+- Preserve attribution fields on event history. Deploy the matching rec-server contract and topic configuration before enrolling traffic.
 
-- Project item changes into the live Elasticsearch index for New from both Spark and Flink. The shared feature-core module owns document versions, deletion and visibility semantics.
-- Publish feature changes for incremental rank-engine refresh. Flink can use event time for historical replay and a configured filesystem checkpoint directory.
-- Build with the matching rec-server protocol. Grant both drivers and workers access to Elasticsearch, review checkpoint compatibility and rehearse recovery before upgrading.
-
-See the [component guide](README.md) for setup and configuration.
+For deployment and rollback, follow the [OpenRec v0.2.5 release notes](https://github.com/open-rec/openrec/blob/v0.2.5/RELEASE_NOTES.md).

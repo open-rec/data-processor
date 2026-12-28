@@ -19,6 +19,12 @@ public final class EntityPartitions {
     }
 
     static String bucket(String type, String json, long fallbackMillis) {
+        if ("experiment".equals(type)) {
+            var fact = FeatureJson.fromJson(json, java.util.Map.class);
+            Object timestamp = fact == null ? null : fact.get("loggedAt");
+            long millis = timestamp instanceof Number n ? n.longValue() : fallbackMillis;
+            return "dt=" + DAY.format(Instant.ofEpochMilli(millis));
+        }
         EntityMessage message = EntityMessage.parse(type, json);
         if (message == null) {
             return "dt=" + DAY.format(Instant.ofEpochMilli(fallbackMillis));
