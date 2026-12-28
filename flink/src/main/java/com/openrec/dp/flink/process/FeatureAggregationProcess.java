@@ -18,6 +18,7 @@ public final class FeatureAggregationProcess {
                 .<FeatureUpdate>forBoundedOutOfOrderness(
                     Duration.ofSeconds(Long.parseLong(p.getProperty("event.out-of-order.seconds", "30"))))
                 .withTimestampAssigner((update, timestamp) -> update.getEventTime() * 1000L))
-            .keyBy(FeatureUpdate::key).process(new EventFeatureProcessFunction());
+            .keyBy(FeatureUpdate::key).process(new EventFeatureProcessFunction(
+                Boolean.parseBoolean(p.getProperty("replay.event-time-snapshots", "false"))));
     }
 }

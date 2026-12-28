@@ -4,28 +4,43 @@ import java.util.Arrays;
 import java.util.Collections;
 
 import com.openrec.dp.feature.process.ServingProjection;
+import com.openrec.dp.feature.process.NewItemIndex;
+import com.openrec.dp.feature.process.NewItemProjection;
 
+import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
 
 public final class RedisEntitySink {
     private RedisEntitySink() {}
 
-    public static void write(JedisPooled jedis, String type, String json, long newMaxItems) {
+    public static void write(JedisPooled jedis, String type, String json, NewItemIndex index, boolean track) {
         ServingProjection.write(new ServingProjection.Store() {
             public boolean acceptMutation(String key, long occurredAt, boolean deleted) {
                 return RedisEntitySink.acceptMutation(jedis, key, occurredAt, deleted);
             }
 
-            public String get(String key) {
-                return jedis.get(key);
+            public boolean index(NewItemProjection mutation) {
+                return index.write(mutation);
+            }
+
+            public void commitItem(String key, String fence, String value) {
+                FeatureChanges.commitItem(jedis::eval, key, fence, value, track);
             }
 
             public void set(String key, String value) {
-                jedis.set(key, value);
+                if (track) {
+                    FeatureChanges.write(jedis::eval, key, value);
+                } else {
+                    jedis.set(key, value);
+                }
             }
 
             public void del(String key) {
-                jedis.del(key);
+                if (track) {
+                    FeatureChanges.write(jedis::eval, key, "");
+                } else {
+                    jedis.del(key);
+                }
             }
 
             public void zadd(String key, double score, String member) {
@@ -36,10 +51,7 @@ public final class RedisEntitySink {
                 jedis.zrem(key, member);
             }
 
-            public void zremrangeByRank(String key, long start, long stop) {
-                jedis.zremrangeByRank(key, start, stop);
-            }
-        }, type, json, newMaxItems);
+        }, type, json);
     }
 
     private static boolean acceptMutation(JedisPooled jedis, String key, long occurredAt, boolean deleted) {

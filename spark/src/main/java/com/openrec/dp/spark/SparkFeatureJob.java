@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import com.openrec.dp.feature.process.FeatureChanges;
 
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
@@ -24,6 +25,7 @@ public class SparkFeatureJob {
                 p.load(in);
             }
         }
+        FeatureChanges.configure(p);
         SparkSession spark = SparkSession.builder().appName("openrec-spark-realtime-features")
             .master(p.getProperty("spark.master")).getOrCreate();
         KeyValueGroupedDataset<String, String> initial = FeatureAggregationJob.restore(spark, p);

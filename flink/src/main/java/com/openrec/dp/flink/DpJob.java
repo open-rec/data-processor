@@ -1,7 +1,10 @@
 package com.openrec.dp.flink;
 
 import java.util.Properties;
+import com.openrec.dp.feature.process.FeatureChanges;
 
+import org.apache.flink.configuration.CheckpointingOptions;
+import org.apache.flink.configuration.Configuration;
 import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
@@ -23,7 +26,15 @@ public class DpJob {
                 p.load(in);
             }
         }
+        FeatureChanges.configure(p);
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+        String checkpointDir = p.getProperty("checkpoint.directory", "").trim();
+        if (!checkpointDir.isEmpty()) {
+            Configuration storage = new Configuration();
+            storage.set(CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
+            storage.set(CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDir);
+            env.configure(storage);
+        }
         env.setParallelism(Integer.parseInt(p.getProperty("job.parallelism", "2")));
         env.enableCheckpointing(Long.parseLong(p.getProperty("checkpoint.interval.ms", "60000")),
             CheckpointingMode.EXACTLY_ONCE);

@@ -15,7 +15,9 @@ public final class ServingProjection {
     public interface Store {
         boolean acceptMutation(String key, long occurredAt, boolean deleted);
 
-        String get(String key);
+        boolean index(NewItemProjection mutation);
+
+        void commitItem(String key, String fence, String value);
 
         void set(String key, String value);
 
@@ -24,11 +26,9 @@ public final class ServingProjection {
         void zadd(String key, double score, String member);
 
         void zrem(String key, String member);
-
-        void zremrangeByRank(String key, long start, long stop);
     }
 
-    public static void write(Store store, String type, String json, long newMaxItems) {
+    public static void write(Store store, String type, String json) {
         EntityMessage message = EntityMessage.parse(type, json);
         if (message == null) {
             return;
@@ -54,24 +54,12 @@ public final class ServingProjection {
                     message.isDelete())) {
                     return;
                 }
-                if (message.isDelete()) {
-                    String existing = store.get("item:{" + item.getId() + "}");
-                    Item old = FeatureJson.fromJson(existing, Item.class);
-                    String scene = item.getScene() != null ? item.getScene() : old == null ? null : old.getScene();
-                    store.del("item:{" + item.getId() + "}");
-                    if (scene != null) {
-                        store.zrem("new:{" + scene + "}", item.getId());
-                    }
+                // Equal versions are retryable after either backend fails.
+                if (!store.index(NewItemProjection.of(item, message.getOccurredAt(), message.isDelete()))) {
                     return;
                 }
-                store.set("item:{" + item.getId() + "}", json);
-                if (item.getScene() != null && !item.getScene().trim().isEmpty()) {
-                    String key = "new:{" + item.getScene() + "}";
-                    store.zadd(key, number(item.getPubTime()), item.getId());
-                    if (newMaxItems > 0) {
-                        store.zremrangeByRank(key, 0, -newMaxItems - 1);
-                    }
-                }
+                String fence = message.getOccurredAt() + (message.isDelete() ? ":1" : ":0");
+                store.commitItem("item:{" + item.getId() + "}", fence, message.isDelete() ? "" : json);
             }
         } else {
             Event event = FeatureJson.fromJson(json, Event.class);

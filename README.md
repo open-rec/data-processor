@@ -7,11 +7,11 @@
 
 Turn Kafka updates into online features and training history in an OpenRec cluster.
 Choose Flink or Spark Structured Streaming. Both consume the `user`, `item` and `event`
-topics, update Redis for [rec-server](https://github.com/open-rec/rec-server), preserve
+topics, publish item changes to Elasticsearch, update Redis for [rec-server](https://github.com/open-rec/rec-server), preserve
 entities in HBase and append JSON records to Hive tables on HDFS for
 [offline jobs](https://github.com/open-rec/rec-algorithm).
 
-[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Build and run](#build-and-run) · [Feature contract](#feature-contract) · [Testing](#testing) · [v0.2.2 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Build and run](#build-and-run) · [Feature contract](#feature-contract) · [Testing](#testing) · [v0.2.3 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 ## Pipeline organization
 
@@ -29,16 +29,16 @@ Spark's `HistoryEntitySource` supplies bounded mutation history for recovery.
 shared user/item/event serving rules. Its `Store` port isolates these rules from Redis clients;
 engine adapters own connections and the existing Redis mutation fence. Engine-specific state
 stays in Flink's `EventFeatureProcessFunction` and Spark's `FeatureAggregationProcess`.
-Storage-specific sinks own Redis, HBase, and HDFS writes. Spark composite sinks retain one
+Storage-specific sinks own Elasticsearch, Redis, HBase, and HDFS writes. Spark composite sinks retain one
 `foreachBatch` boundary and the existing history-before-serving write order; they do not provide
 a transaction across stores.
 
-`DpJob` and `SparkFeatureJob` remain the deployment entry points. Configuration keys, topic/group
-selection, operator ordering, state descriptor, checkpoint paths, output schemas and destinations
-are unchanged. This classification does not split production deployment into independently
-consuming jobs. Use the existing parity/operator tests and cluster acceptance flows when changing
-processing rules or adding connectors; checkpoint restore from a real deployment still needs a
-savepoint/checkpoint rehearsal.
+`DpJob` and `SparkFeatureJob` share the `NewItemProjection` document and
+version rules in this repository's `feature-core` module. The rec-server
+protocol supplies only entity and mutation types. The Spark driver prepares
+the Elasticsearch index once before starting the item stream. Flink prepares
+it when opening each item sink. Executors need HTTPS access for writes.
+Rehearse checkpoint recovery before upgrading a live job.
 
 ## Feature Contract
 
@@ -50,6 +50,12 @@ of these global features; selecting a subset does not change the streaming produ
 New features require matching implementations here and in rec-algorithm, plus any required
 historical backfill, before rec-console can offer them for training and deployment.
 
+For historical Flink replays set `replay.event-time-snapshots=true` in the job
+properties to retain windows at the last event. Live jobs default to wall time.
+An optional `checkpoint.directory` selects filesystem checkpoint storage for
+large keyed histories. Use a shared URI on a distributed cluster. Local paths
+are suitable only for a disposable single-host job.
+
 Feature formulas live in `feature-core`; Flink and Spark only supply engine-specific state and sinks. Raw user fields (`id`, device/profile/location/tags and register/login time) and item fields (`id`, title/category/subcategory/tags/scene, lifecycle/status and weight) are retained unchanged. Title, subcategory, tags and publication time are the online source fields for the content encoders shared by rec-algorithm and rank-engine; the stream layer preserves them without lossy preprocessing. Event streams generate the same behavioral columns as `rec-algorithm/algorithm/feature/event_feature.py`:
 
 - totals: `event_count`, value sum/mean, active days, unique scenes and counterpart count;
@@ -60,7 +66,38 @@ Feature formulas live in `feature-core`; Flink and Spark only supply engine-spec
 - commerce: weighted category/subcategory preferences and per-action, 1/7/30-day price statistics
   from the immutable `_openrecItemContext` attached to each event.
 
-Each event updates both its user and item snapshot. Redis keys are `feature:user:{id}` and `feature:item:{id}`. Raw serving keys remain compatible with rec-server (`user:{id}`, `item:{id}`, `event:{userId}:scene:type`, and `new:{scene}`). A structured `dislike` value is expanded into `id:`, `category:`, and one or more `tag:` members so BlackNode can apply it online; other event members remain item IDs. `new:{scene}` is a sorted set scored by `pubTime`; `redis.new.max-items` bounds every scene so the realtime projection cannot grow without limit.
+Each event updates `feature:user:{id}` and `feature:item:{id}` in Redis.
+The raw keys are `user:{id}`, `item:{id}` and `event:{userId}:scene:type`.
+Structured dislikes expand into `id:`, `category:` and `tag:` members.
+Other event members remain item IDs.
+
+The New board reads the offline alias and a separate Elasticsearch
+`openrec-recall-new-live` index. Each item ID has one document. Its external
+version is twice the mutation time in milliseconds plus one for an upsert
+or two for a delete. A delete persists as a disabled document, so replay
+of an earlier event, scene changes and alias rollback respect the latest
+state. Identical versions can retry. Keep a single ordered writer per ID
+and use distinct timestamps for different upserts. Retain tombstones until
+all replay sources and retained generations have advanced. The streaming
+job retries I/O errors, HTTP 429 and server failures twice before failing
+the task. A stale ES version cannot restore an older entity in Redis.
+The Redis entity update checks the mutation fence atomically.
+
+### Optional feature change stream
+
+Set `FEATURE_DELTA_SECONDS=1` on the Spark or Flink driver and on rank-engine
+to enable incremental refresh. The default is zero. An explicit job property
+`feature.changes.enabled=true` or `false` overrides the driver setting.
+Each accepted user or item write, delete and feature snapshot write includes
+a Redis Stream entry in the same Lua invocation. The field `key` names the
+updated Redis key. An item rejected by its mutation fence emits no entry.
+
+The stream `openrec:feature-changes` uses approximate trimming at 50,000
+entries. Each rank process owns its cursor and can recover through a full
+snapshot. This requires a single Redis deployment where the data key and
+stream can be addressed by the same Lua script. Redis Cluster with separate
+hash slots is unsupported. The stream contains entity identifiers. Apply the
+same access controls as for the feature keys.
 
 ## Durable Training Data
 
@@ -135,18 +172,25 @@ mvn -pl flink -am -DskipTests package
 mvn -pl spark -am -DskipTests package
 ```
 
-Submit one implementation for production, using the properties bundled in its jar:
+For the bundled cluster, the distribution supplies the Elasticsearch
+password and base64 CA certificate on the driver. For manual submission
+set `OPENREC_ES_PASSWORD` and, for a private CA, `OPENREC_ES_CA` in the
+driver environment. The default endpoint is `https://elasticsearch:9200`.
+Use `es.url`, `es.user` and `recall.elasticsearch.index-prefix` in an
+external properties file for other installations. Provide a dedicated
+writer with permission to check, create and write the live index.
+Submit one engine. These examples assume both variables are exported.
 
 ```bash
-docker cp flink/target/rec-flink-0.2.2.jar \
+docker cp flink/target/rec-flink-0.2.3.jar \
   flink-jobmanager:/opt/flink/jobs/openrec-features.jar
-docker exec flink-jobmanager flink run -d -c com.openrec.dp.flink.DpJob \
+docker exec -e OPENREC_ES_PASSWORD -e OPENREC_ES_CA flink-jobmanager flink run -d -c com.openrec.dp.flink.DpJob \
   /opt/flink/jobs/openrec-features.jar
 spark-submit --class com.openrec.dp.spark.SparkFeatureJob \
-  --master spark://spark-master:7077 spark/target/rec-spark-0.2.2.jar
+  --master spark://spark-master:7077 spark/target/rec-spark-0.2.3.jar
 ```
 
-Configure Kafka, Redis, HBase, Hive/HDFS, checkpoint paths, parallelism, and event lateness in each module's `src/main/resources/dp.properties`, or pass an external properties file as the first application argument to override defaults. Set `hbase.enabled=false` or `hive.enabled=false` only when intentionally running without that cluster component. Use distinct Kafka consumer groups and checkpoint directories when comparing engines. Running both against the same topics duplicates persisted entities, although stable HBase row keys make user/item updates idempotent.
+Configure Kafka, Elasticsearch, Redis, HBase, Hive/HDFS, checkpoint paths, parallelism, and event lateness in each module's `src/main/resources/dp.properties`, or pass an external properties file as the first application argument to override defaults. Set `hbase.enabled=false` or `hive.enabled=false` only when intentionally running without that cluster component. Use distinct Kafka consumer groups and checkpoint directories when comparing engines. Running both against the same topics duplicates persisted entities, although stable HBase row keys make user/item updates idempotent.
 
 ## Delivery and compatibility
 

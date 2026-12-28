@@ -11,6 +11,16 @@ import com.openrec.dp.feature.FeatureSnapshot;
 import com.openrec.dp.feature.FeatureUpdate;
 
 public class EventFeatureProcessFunction extends KeyedProcessFunction<String, FeatureUpdate, FeatureSnapshot> {
+    private final boolean eventTimeSnapshots;
+
+    public EventFeatureProcessFunction() {
+        this(false);
+    }
+
+    public EventFeatureProcessFunction(boolean eventTimeSnapshots) {
+        this.eventTimeSnapshots = eventTimeSnapshots;
+    }
+
     private transient ValueState<EventFeatureAccumulator> state;
 
     @Override
@@ -25,8 +35,10 @@ public class EventFeatureProcessFunction extends KeyedProcessFunction<String, Fe
         if (accumulator == null) {
             accumulator = new EventFeatureAccumulator();
         }
-        accumulator.add(value);
-        out.collect(accumulator.currentSnapshot());
+        // A historical replay must keep the time buckets at the event clock.
+        // Wall-clock expiry would discard the entire replay history.
+        FeatureSnapshot latest = accumulator.add(value);
+        out.collect(eventTimeSnapshots ? latest : accumulator.currentSnapshot());
         state.update(accumulator);
     }
 
