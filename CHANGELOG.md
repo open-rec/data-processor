@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 2026-12-29
+
+- Build both streaming engines against rec-proto 0.2.6 and pin CI to the matching rec-server revision.
+- Keep the existing Kafka envelope, streaming projections and history schemas. Use the matching versioned Spark and Flink JARs.
+
 ## 0.2.5 — 2026-12-29
 
 - Route experiment decisions and outcomes from Kafka to UTC history partitions in both Flink and Spark.

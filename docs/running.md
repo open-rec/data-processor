@@ -49,12 +49,12 @@ writer with permission to check, create and write the live index.
 Submit one engine. These examples assume both variables are exported.
 
 ```bash
-docker cp flink/target/rec-flink-0.2.5.jar \
+docker cp flink/target/rec-flink-0.2.6.jar \
   flink-jobmanager:/opt/flink/jobs/openrec-features.jar
 docker exec -e OPENREC_ES_PASSWORD -e OPENREC_ES_CA flink-jobmanager flink run -d -c com.openrec.dp.flink.DpJob \
   /opt/flink/jobs/openrec-features.jar
 spark-submit --class com.openrec.dp.spark.SparkFeatureJob \
-  --master spark://spark-master:7077 spark/target/rec-spark-0.2.5.jar
+  --master spark://spark-master:7077 spark/target/rec-spark-0.2.6.jar
 ```
 
 Configure Kafka, Elasticsearch, Redis, HBase, Hive/HDFS, checkpoint paths, parallelism, and event lateness in each module's `src/main/resources/dp.properties`, or pass an external properties file as the first application argument to override defaults. Set `hbase.enabled=false` or `hive.enabled=false` only when intentionally running without that cluster component. Use distinct Kafka consumer groups and checkpoint directories when comparing engines. Running both against the same topics duplicates persisted entities, although stable HBase row keys make user/item updates idempotent.
