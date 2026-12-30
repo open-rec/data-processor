@@ -4,12 +4,11 @@ import java.util.Properties;
 
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
-
-import com.openrec.dp.feature.FeatureJson;
-import com.openrec.dp.feature.FeatureSnapshot;
-
-import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
+
+import com.openrec.dp.feature.FeatureSnapshot;
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.util.FeatureJson;
 
 public class SnapshotRedisSink extends RichSinkFunction<FeatureSnapshot> {
     private final String host;

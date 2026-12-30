@@ -9,13 +9,14 @@ import org.apache.hadoop.hbase.client.Admin;
 import org.apache.hadoop.hbase.client.ColumnFamilyDescriptorBuilder;
 import org.apache.hadoop.hbase.client.Connection;
 import org.apache.hadoop.hbase.client.ConnectionFactory;
-import org.apache.hadoop.hbase.client.Put;
 import org.apache.hadoop.hbase.client.Delete;
+import org.apache.hadoop.hbase.client.Put;
 import org.apache.hadoop.hbase.client.Table;
 import org.apache.hadoop.hbase.client.TableDescriptorBuilder;
 
-import com.openrec.dp.feature.EntityRecord;
 import com.openrec.dp.feature.EntityMessage;
+import com.openrec.dp.feature.EntityRecord;
+import com.openrec.dp.process.EntityMessages;
 
 public final class HBaseEntityWriter implements Closeable {
     private static final byte[] FAMILY = "entity".getBytes(StandardCharsets.UTF_8);
@@ -42,12 +43,12 @@ public final class HBaseEntityWriter implements Closeable {
     }
 
     public void write(String type, String json) throws Exception {
-        EntityRecord record = EntityRecord.fromJson(type, json);
+        EntityMessage message = EntityMessages.parse(type, json);
+        EntityRecord record = EntityMessages.toRecord(message);
         if (record == null) {
             return;
         }
-        EntityMessage message = EntityMessage.parse(type, json);
-        if (message != null && message.isDelete()) {
+        if (message.isDelete()) {
             table.delete(new Delete(record.getRowKey().getBytes(StandardCharsets.UTF_8)));
             return;
         }

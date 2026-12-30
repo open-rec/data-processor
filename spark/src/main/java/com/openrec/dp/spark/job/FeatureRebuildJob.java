@@ -1,23 +1,22 @@
 package com.openrec.dp.spark.job;
 
-import com.openrec.dp.spark.process.FeatureAggregationProcess;
-import com.openrec.dp.spark.source.HistoryEntitySource;
-
 import java.util.Properties;
 
+import org.apache.hadoop.fs.FileSystem;
+import org.apache.hadoop.fs.Path;
 import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.SparkSession;
-import org.apache.hadoop.fs.FileSystem;
-import org.apache.hadoop.fs.Path;
 import scala.Tuple2;
 
+import com.openrec.dp.catalog.FeatureCatalogContract;
 import com.openrec.dp.feature.EventFeatureAccumulator;
-import com.openrec.dp.feature.FeatureCatalogContract;
-import com.openrec.dp.feature.FeatureJson;
 import com.openrec.dp.feature.FeatureSnapshot;
+import com.openrec.dp.spark.process.FeatureAggregationProcess;
 import com.openrec.dp.spark.sink.SnapshotSink;
+import com.openrec.dp.spark.source.HistoryEntitySource;
+import com.openrec.dp.util.FeatureJson;
 
 public final class FeatureRebuildJob {
     private FeatureRebuildJob() {}

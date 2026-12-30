@@ -7,29 +7,24 @@ import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.api.java.function.MapGroupsFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
+import org.apache.spark.sql.KeyValueGroupedDataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.streaming.GroupState;
-import org.apache.spark.sql.KeyValueGroupedDataset;
 import scala.Tuple2;
 
 import com.openrec.dp.feature.EventFeatureAccumulator;
-import com.openrec.dp.feature.EntityMessage;
-import com.openrec.dp.feature.FeatureJson;
 import com.openrec.dp.feature.FeatureSnapshot;
 import com.openrec.dp.feature.FeatureUpdate;
-import com.openrec.dp.feature.FeatureUpdates;
-import com.openrec.proto.model.Event;
+import com.openrec.dp.process.FeatureUpdates;
+import com.openrec.dp.util.FeatureJson;
 
 public final class FeatureAggregationProcess {
     private FeatureAggregationProcess() {}
 
     public static Dataset<FeatureUpdate> updates(Dataset<Row> events) {
-        return events.flatMap((FlatMapFunction<Row, FeatureUpdate>)row -> {
-            EntityMessage message = EntityMessage.parse("event", row.getString(0));
-            Event event = message == null ? null : FeatureJson.fromJson(message.getDataJson(), Event.class);
-            return event == null ? java.util.Collections.emptyIterator()
-                : FeatureUpdates.fromEvent(event, message.isDelete(), message.getOccurredAt()).iterator();
-        }, Encoders.kryo(FeatureUpdate.class));
+        return events.flatMap(
+            (FlatMapFunction<Row, FeatureUpdate>)row -> FeatureUpdates.fromJson(row.getString(0)).iterator(),
+            Encoders.kryo(FeatureUpdate.class));
     }
 
     public static Dataset<Tuple2<String, String>> rebuildState(Dataset<FeatureUpdate> updates) {

@@ -1,4 +1,4 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.catalog;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;

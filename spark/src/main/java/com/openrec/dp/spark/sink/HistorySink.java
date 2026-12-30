@@ -1,13 +1,14 @@
 package com.openrec.dp.spark.sink;
 
-import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Row;
-import org.apache.spark.sql.types.DataTypes;
 import static org.apache.spark.sql.functions.col;
 import static org.apache.spark.sql.functions.udf;
 
-import com.openrec.dp.feature.EntityPartitions;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Row;
+import org.apache.spark.sql.types.DataTypes;
+
 import com.openrec.dp.feature.FeatureSnapshot;
+import com.openrec.dp.process.EntityPartitions;
 
 public final class HistorySink {
     private HistorySink() {}

@@ -1,10 +1,15 @@
 package com.openrec.dp.feature;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FeatureSnapshot implements Serializable {
+    // Preserve the serialized form written by v0.2.6.
+    @Serial
+    private static final long serialVersionUID = 2719978195346141456L;
+
     private String entityType;
     private String entityId;
     private long asOfTime;

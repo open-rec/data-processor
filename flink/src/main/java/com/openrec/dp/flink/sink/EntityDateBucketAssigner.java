@@ -4,7 +4,7 @@ import org.apache.flink.core.io.SimpleVersionedSerializer;
 import org.apache.flink.streaming.api.functions.sink.filesystem.BucketAssigner;
 import org.apache.flink.streaming.api.functions.sink.filesystem.bucketassigners.SimpleVersionedStringSerializer;
 
-import com.openrec.dp.feature.EntityPartitions;
+import com.openrec.dp.process.EntityPartitions;
 
 public class EntityDateBucketAssigner implements BucketAssigner<String, String> {
     private final String type;

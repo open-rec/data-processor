@@ -1,9 +1,7 @@
-package com.openrec.dp.feature.process;
+package com.openrec.dp.process;
 
-import com.openrec.dp.feature.FeatureJson;
-import com.openrec.dp.feature.DislikeRules;
 import com.openrec.dp.feature.EntityMessage;
-import com.openrec.dp.feature.FeatureUpdates;
+import com.openrec.dp.util.FeatureJson;
 import com.openrec.proto.model.Event;
 import com.openrec.proto.model.Item;
 import com.openrec.proto.model.User;
@@ -29,7 +27,7 @@ public final class ServingProjection {
     }
 
     public static void write(Store store, String type, String json) {
-        EntityMessage message = EntityMessage.parse(type, json);
+        EntityMessage message = EntityMessages.parse(type, json);
         if (message == null) {
             return;
         }

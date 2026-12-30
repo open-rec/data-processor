@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7 — 2026-12-30
+
+- Separate serializable records, catalog validation, projection logic and utility classes in feature-core.
+- Share the same message processing and serving projections between Spark and Flink. Preserve the serialized record names and identifiers from v0.2.6.
+- Build both jobs against rec-proto 0.2.7. Keep the Kafka envelope and Hive tables unchanged.
+
 ## 0.2.6 — 2026-12-29
 
 - Build both streaming engines against rec-proto 0.2.6 and pin CI to the matching rec-server revision.

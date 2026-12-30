@@ -1,8 +1,9 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.openrec.dp.util.FeatureJson;
 import com.openrec.proto.model.DislikeValue;
 
 /** Materializes the structured dislike value as Redis-filterable members. */

@@ -1,7 +1,7 @@
 package com.openrec.dp.flink;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
-import com.openrec.dp.feature.process.FeatureChanges;
 
 import org.apache.flink.configuration.CheckpointingOptions;
 import org.apache.flink.configuration.Configuration;
@@ -9,23 +9,16 @@ import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 
-import com.openrec.dp.flink.util.FileUtil;
-import com.openrec.dp.flink.source.KafkaEntitySource;
 import com.openrec.dp.flink.job.EntityProjectionJob;
 import com.openrec.dp.flink.job.FeatureAggregationJob;
+import com.openrec.dp.flink.source.KafkaEntitySource;
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.util.JobProperties;
 
 /** Compatible entry point assembling entity projection and feature aggregation. */
 public class DpJob {
     public static void main(String[] args) throws Exception {
-        Properties p = FileUtil.loadProperties("dp.properties");
-        if (p == null) {
-            throw new IllegalStateException("dp.properties not found");
-        }
-        if (args.length > 0) {
-            try (java.io.InputStream in = java.nio.file.Files.newInputStream(java.nio.file.Paths.get(args[0]))) {
-                p.load(in);
-            }
-        }
+        Properties p = JobProperties.load(Thread.currentThread().getContextClassLoader(), StandardCharsets.UTF_8, args);
         FeatureChanges.configure(p);
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
         String checkpointDir = p.getProperty("checkpoint.directory", "").trim();

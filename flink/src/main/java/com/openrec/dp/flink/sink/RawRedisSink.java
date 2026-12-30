@@ -1,18 +1,17 @@
 package com.openrec.dp.flink.sink;
 
-import java.util.Properties;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Properties;
 
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
-
-import com.openrec.dp.feature.process.ServingProjection;
-import com.openrec.dp.feature.process.NewItemIndex;
-import com.openrec.dp.feature.process.NewItemProjection;
-
-import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
+
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.process.NewItemIndex;
+import com.openrec.dp.process.NewItemProjection;
+import com.openrec.dp.process.ServingProjection;
 
 /** Maintains serving entities in Redis and the Cluster New delta in Elasticsearch. */
 public class RawRedisSink extends RichSinkFunction<String> {

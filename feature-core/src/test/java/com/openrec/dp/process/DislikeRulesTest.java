@@ -1,4 +1,4 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import static org.junit.Assert.assertEquals;
 

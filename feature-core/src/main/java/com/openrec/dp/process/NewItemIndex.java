@@ -1,4 +1,4 @@
-package com.openrec.dp.feature.process;
+package com.openrec.dp.process;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -13,11 +13,10 @@ import java.security.cert.CertificateFactory;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Properties;
-
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 
-import com.openrec.dp.feature.FeatureJson;
+import com.openrec.dp.util.FeatureJson;
 
 /** Shared by Spark partitions and Flink subtasks. Fail the task on an unacknowledged write. */
 public final class NewItemIndex implements AutoCloseable {

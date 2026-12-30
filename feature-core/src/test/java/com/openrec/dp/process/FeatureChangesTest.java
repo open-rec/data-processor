@@ -1,4 +1,4 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import static org.junit.Assert.*;
 
@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Properties;
 
 import org.junit.Test;
-
-import com.openrec.dp.feature.process.FeatureChanges;
 
 public class FeatureChangesTest {
     @Test

@@ -1,9 +1,11 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
+import com.openrec.dp.feature.EntityMessage;
+import com.openrec.dp.util.FeatureJson;
 import com.openrec.proto.model.Event;
 import com.openrec.proto.model.Item;
 import com.openrec.proto.model.User;
@@ -25,7 +27,7 @@ public final class EntityPartitions {
             long millis = timestamp instanceof Number n ? n.longValue() : fallbackMillis;
             return "dt=" + DAY.format(Instant.ofEpochMilli(millis));
         }
-        EntityMessage message = EntityMessage.parse(type, json);
+        EntityMessage message = EntityMessages.parse(type, json);
         if (message == null) {
             return "dt=" + DAY.format(Instant.ofEpochMilli(fallbackMillis));
         }
