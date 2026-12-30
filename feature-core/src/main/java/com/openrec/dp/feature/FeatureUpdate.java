@@ -1,8 +1,13 @@
 package com.openrec.dp.feature;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class FeatureUpdate implements Serializable {
+    // Preserve the serialized form written by v0.2.6.
+    @Serial
+    private static final long serialVersionUID = -8803924942975023544L;
+
     private String entityType;
     private String entityId;
     private String counterpartId;

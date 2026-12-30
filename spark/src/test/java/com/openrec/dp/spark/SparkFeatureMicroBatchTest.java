@@ -1,30 +1,29 @@
 package com.openrec.dp.spark;
 
-import com.openrec.dp.spark.process.FeatureAggregationProcess;
-import com.openrec.dp.spark.job.FeatureRebuildJob;
-import com.openrec.dp.spark.source.HistoryEntitySource;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
-import org.junit.Rule;
-import org.junit.rules.TemporaryFolder;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertThrows;
-
-import static org.junit.Assert.assertEquals;
-
 import java.util.Arrays;
+import java.util.Properties;
 
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.SparkSession;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
-import com.openrec.dp.feature.FeatureSnapshot;
-import com.openrec.dp.feature.FeatureJson;
 import com.openrec.dp.feature.EventFeatureAccumulator;
+import com.openrec.dp.feature.FeatureSnapshot;
 import com.openrec.dp.feature.FeatureUpdate;
-import com.openrec.dp.feature.FeatureUpdates;
+import com.openrec.dp.process.FeatureUpdates;
+import com.openrec.dp.spark.job.FeatureRebuildJob;
+import com.openrec.dp.spark.process.FeatureAggregationProcess;
+import com.openrec.dp.spark.source.HistoryEntitySource;
+import com.openrec.dp.util.FeatureJson;
 import com.openrec.proto.model.Event;
 
 public class SparkFeatureMicroBatchTest {

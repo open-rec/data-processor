@@ -8,7 +8,7 @@ import org.junit.Test;
 
 import com.openrec.dp.feature.FeatureSnapshot;
 import com.openrec.dp.feature.FeatureUpdate;
-import com.openrec.dp.feature.FeatureUpdates;
+import com.openrec.dp.process.FeatureUpdates;
 import com.openrec.proto.model.Event;
 
 public class FlinkFeatureOperatorStateTest {

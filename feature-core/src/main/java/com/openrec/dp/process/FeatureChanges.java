@@ -1,4 +1,4 @@
-package com.openrec.dp.feature.process;
+package com.openrec.dp.process;
 
 import java.util.List;
 import java.util.Properties;

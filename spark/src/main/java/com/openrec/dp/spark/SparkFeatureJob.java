@@ -1,30 +1,26 @@
 package com.openrec.dp.spark;
 
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import com.openrec.dp.feature.process.FeatureChanges;
 
 import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.KeyValueGroupedDataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.streaming.StreamingQuery;
-import org.apache.spark.sql.KeyValueGroupedDataset;
 
-import com.openrec.dp.spark.source.KafkaEntitySource;
+import com.openrec.dp.process.FeatureChanges;
 import com.openrec.dp.spark.job.EntityProjectionJob;
 import com.openrec.dp.spark.job.FeatureAggregationJob;
+import com.openrec.dp.spark.source.KafkaEntitySource;
+import com.openrec.dp.util.JobProperties;
 
 /** Compatible entry point assembling entity projection and feature aggregation. */
 public class SparkFeatureJob {
     public static void main(String[] args) throws Exception {
-        Properties p = properties();
-        if (args.length > 0) {
-            try (InputStream in = java.nio.file.Files.newInputStream(java.nio.file.Paths.get(args[0]))) {
-                p.load(in);
-            }
-        }
+        Properties p = JobProperties.load(SparkFeatureJob.class.getClassLoader(), StandardCharsets.ISO_8859_1, args);
         FeatureChanges.configure(p);
         SparkSession spark = SparkSession.builder().appName("openrec-spark-realtime-features")
             .master(p.getProperty("spark.master")).getOrCreate();
@@ -48,16 +44,5 @@ public class SparkFeatureJob {
 
         queries.add(FeatureAggregationJob.start(events, p, initial));
         spark.streams().awaitAnyTermination();
-    }
-
-    private static Properties properties() throws Exception {
-        Properties p = new Properties();
-        try (InputStream in = SparkFeatureJob.class.getClassLoader().getResourceAsStream("dp.properties")) {
-            if (in == null) {
-                throw new IllegalStateException("dp.properties not found");
-            }
-            p.load(in);
-        }
-        return p;
     }
 }

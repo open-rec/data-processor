@@ -1,9 +1,10 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+
 import com.openrec.proto.model.User;
 
 /** Canonical profile tokens shared with attribute-based user recall. */

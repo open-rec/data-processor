@@ -1,11 +1,13 @@
 package com.openrec.dp.spark.sink;
 
 import java.util.Properties;
-import com.openrec.dp.feature.process.NewItemIndex;
+
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
-import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
+
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.process.NewItemIndex;
 
 /** Fan-out inside one micro-batch, preserving history-before-serving write order. */
 public final class EntitySink {

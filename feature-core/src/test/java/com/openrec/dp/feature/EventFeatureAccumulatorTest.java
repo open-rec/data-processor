@@ -3,18 +3,21 @@ package com.openrec.dp.feature;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-import java.util.List;
 import java.io.InputStreamReader;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
-
-import com.openrec.proto.model.Event;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.Test;
+
+import com.openrec.dp.catalog.FeatureCatalogContract;
+import com.openrec.dp.process.FeatureUpdates;
+import com.openrec.dp.util.FeatureJson;
+import com.openrec.proto.model.Event;
 
 public class EventFeatureAccumulatorTest {
     @Test

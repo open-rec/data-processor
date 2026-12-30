@@ -1,4 +1,4 @@
-package com.openrec.dp.feature.process;
+package com.openrec.dp.process;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

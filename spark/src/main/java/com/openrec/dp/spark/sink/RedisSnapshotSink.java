@@ -3,12 +3,11 @@ package com.openrec.dp.spark.sink;
 import java.util.Properties;
 
 import org.apache.spark.sql.Dataset;
-
-import com.openrec.dp.feature.FeatureJson;
-import com.openrec.dp.feature.FeatureSnapshot;
-
-import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
+
+import com.openrec.dp.feature.FeatureSnapshot;
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.util.FeatureJson;
 
 public final class RedisSnapshotSink {
     private RedisSnapshotSink() {}

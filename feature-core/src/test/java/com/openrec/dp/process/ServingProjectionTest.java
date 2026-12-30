@@ -1,16 +1,13 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import static org.junit.Assert.*;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Test;
-
-import com.openrec.dp.feature.process.ServingProjection;
-import com.openrec.dp.feature.process.NewItemProjection;
 
 public class ServingProjectionTest {
     @Test

@@ -1,7 +1,5 @@
 package com.openrec.dp.spark;
 
-import com.openrec.dp.spark.process.FeatureAggregationProcess;
-
 import static org.junit.Assert.assertEquals;
 
 import java.io.InputStreamReader;
@@ -9,14 +7,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.Test;
+
 import com.openrec.dp.feature.FeatureSnapshot;
 import com.openrec.dp.feature.FeatureUpdate;
-import com.openrec.dp.feature.FeatureUpdates;
+import com.openrec.dp.process.FeatureUpdates;
+import com.openrec.dp.spark.process.FeatureAggregationProcess;
 import com.openrec.proto.model.Event;
 
 public class SparkFeatureParityTest {

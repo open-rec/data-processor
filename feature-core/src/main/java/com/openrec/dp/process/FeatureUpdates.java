@@ -1,12 +1,16 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.openrec.proto.model.Event;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
+import com.openrec.dp.feature.EntityMessage;
+import com.openrec.dp.feature.FeatureUpdate;
+import com.openrec.dp.util.FeatureJson;
+import com.openrec.proto.model.Event;
 
 public final class FeatureUpdates {
     private static final java.util.concurrent.atomic.LongAdder INVALID_VALUES =
@@ -18,6 +22,15 @@ public final class FeatureUpdates {
     }
 
     private FeatureUpdates() {}
+
+    public static List<FeatureUpdate> fromJson(String json) {
+        EntityMessage message = EntityMessages.parse("event", json);
+        if (message == null) {
+            return Collections.emptyList();
+        }
+        Event event = FeatureJson.fromJson(message.getDataJson(), Event.class);
+        return fromEvent(event, message.isDelete(), message.getOccurredAt());
+    }
 
     public static List<FeatureUpdate> fromEvent(Event event) {
         return fromEvent(event, false, 0L);
@@ -31,13 +44,33 @@ public final class FeatureUpdates {
         if (time == null) {
             return Collections.emptyList();
         }
-        double value = parseDouble(event.getValue());
-        List<FeatureUpdate> updates = new ArrayList<>();
-        updates.add(update("user", event.getUserId(), event.getItemId(), event, time, value, deleted, mutationTime));
-        updates.add(update("item", event.getItemId(), event.getUserId(), event, time, value, deleted, mutationTime));
+        List<FeatureUpdate> updates = new ArrayList<>(3);
+        updates.add(target("user", event.getUserId(), event.getItemId()));
+        updates.add(target("item", event.getItemId(), event.getUserId()));
         if (!blank(event.getSessionId())) {
-            updates.add(
-                update("session", event.getSessionId(), event.getItemId(), event, time, value, deleted, mutationTime));
+            updates.add(target("session", event.getSessionId(), event.getItemId()));
+        }
+
+        String identity = identity(event, time);
+        double value = parseDouble(event.getValue());
+        JsonObject context = itemContext(event);
+        String category = context == null ? null : text(context, "category");
+        String subcategory = context == null ? null : text(context, "subcategory");
+        Double price = context == null ? null : number(context, "price");
+        for (FeatureUpdate update : updates) {
+            update.setScene(event.getScene());
+            update.setEventType(event.getType());
+            update.setEventTime(time);
+            update.setValue(value);
+            update.setEventIdentity(identity);
+            update.setDeleted(deleted);
+            update.setMutationTime(mutationTime);
+            update.setCategory(category);
+            update.setSubcategory(subcategory);
+            if (price != null && price >= 0d) {
+                update.setPrice(price);
+                update.setHasPrice(true);
+            }
         }
         return updates;
     }
@@ -46,35 +79,17 @@ public final class FeatureUpdates {
         return value == null || value.trim().isEmpty();
     }
 
-    private static FeatureUpdate update(String entityType, String entityId, String counterpart, Event event, long time,
-        double value, boolean deleted, long mutationTime) {
+    private static FeatureUpdate target(String entityType, String entityId, String counterpart) {
         FeatureUpdate update = new FeatureUpdate();
         update.setEntityType(entityType);
         update.setEntityId(entityId);
         update.setCounterpartId(counterpart);
-        update.setScene(event.getScene());
-        update.setEventType(event.getType());
-        update.setEventTime(time);
-        update.setValue(value);
-        update.setEventIdentity(identity(event, time));
-        update.setDeleted(deleted);
-        update.setMutationTime(mutationTime);
-        JsonObject context = itemContext(event);
-        if (context != null) {
-            update.setCategory(text(context, "category"));
-            update.setSubcategory(text(context, "subcategory"));
-            Double price = number(context, "price");
-            if (price != null && price >= 0d) {
-                update.setPrice(price);
-                update.setHasPrice(true);
-            }
-        }
         return update;
     }
 
     private static JsonObject itemContext(Event event) {
         try {
-            JsonElement ext = new com.google.gson.Gson().toJsonTree(event.getExtFields());
+            JsonElement ext = FeatureJson.toTree(event.getExtFields());
             if (!ext.isJsonObject()) {
                 return null;
             }

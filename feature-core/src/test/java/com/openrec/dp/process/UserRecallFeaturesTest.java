@@ -1,9 +1,12 @@
-package com.openrec.dp.feature;
+package com.openrec.dp.process;
+
+import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
-import com.openrec.proto.model.User;
+
 import org.junit.Test;
-import static org.junit.Assert.assertEquals;
+
+import com.openrec.proto.model.User;
 
 public class UserRecallFeaturesTest {
     @Test

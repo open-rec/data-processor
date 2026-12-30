@@ -3,12 +3,12 @@ package com.openrec.dp.spark.sink;
 import java.util.Arrays;
 import java.util.Collections;
 
-import com.openrec.dp.feature.process.ServingProjection;
-import com.openrec.dp.feature.process.NewItemIndex;
-import com.openrec.dp.feature.process.NewItemProjection;
-
-import com.openrec.dp.feature.process.FeatureChanges;
 import redis.clients.jedis.JedisPooled;
+
+import com.openrec.dp.process.FeatureChanges;
+import com.openrec.dp.process.NewItemIndex;
+import com.openrec.dp.process.NewItemProjection;
+import com.openrec.dp.process.ServingProjection;
 
 public final class RedisEntitySink {
     private RedisEntitySink() {}

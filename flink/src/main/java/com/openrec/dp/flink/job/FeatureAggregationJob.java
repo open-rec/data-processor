@@ -4,11 +4,11 @@ import java.util.Properties;
 
 import org.apache.flink.streaming.api.datastream.DataStream;
 
-import com.openrec.dp.feature.FeatureJson;
 import com.openrec.dp.feature.FeatureSnapshot;
-import com.openrec.dp.flink.sink.SnapshotRedisSink;
 import com.openrec.dp.flink.process.FeatureAggregationProcess;
 import com.openrec.dp.flink.sink.HistoryFileSink;
+import com.openrec.dp.flink.sink.SnapshotRedisSink;
+import com.openrec.dp.util.FeatureJson;
 
 public final class FeatureAggregationJob {
     private FeatureAggregationJob() {}

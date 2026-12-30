@@ -1,19 +1,26 @@
 package com.openrec.dp.feature;
 
+import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+
+import com.openrec.dp.catalog.FeatureCatalogContract;
 
 /** Shared event feature formula used by both Flink and Spark. */
 public class EventFeatureAccumulator implements Serializable {
+    // Preserve the serialized form written by v0.2.6.
+    @Serial
+    private static final long serialVersionUID = -5239958934376842481L;
+
     private static final long DAY = 86400L;
     private static final FeatureCatalogContract CATALOG = FeatureCatalogContract.get();
 
